@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>艺中琴童星球</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-font-smoothing:antialiased; }
+:root {
+  --lv:#C9B8F5; --lv-l:#EDE8FD; --pk:#F7C5D5; --pc:#FFD9C0;
+  --mt:#B8EFD8; --yw:#FFF0B3; --bg:#F7F4FF; --tx:#3D2D6B; --sub:#8B7BAD;
+}
+body { background:#E8E4F8; display:flex; justify-content:center; padding:24px 0 40px; font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif; min-height:100vh; }
+
+.phone {
+  width:390px; height:844px; background:var(--bg); border-radius:44px; overflow:hidden;
+  box-shadow:0 24px 80px rgba(100,60,180,.22),0 0 0 8px #fff;
+  display:flex; flex-direction:column; flex-shrink:0;
+}
+
+/* 内容区滚动，导航栏固定在底部 */
+.content { flex:1; overflow-y:auto; overflow-x:hidden; }
+.content::-webkit-scrollbar { display:none; }
+
+.page { display:none; }
+.page.active { display:block; padding-bottom:16px; }
+
+/* ── Bottom Nav ── */
+.bnav {
+  height:68px; display:flex; align-items:center; justify-content:space-around;
+  background:rgba(255,255,255,.92); border-top:1.5px solid var(--lv-l);
+  flex-shrink:0;
+}
+.ni { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; color:#C0B5D4; cursor:pointer; border:none; background:none; padding:4px 10px; }
+.ni.active { color:var(--tx); font-weight:700; }
+.ni-up { width:50px; height:50px; border-radius:50%; margin-top:-22px; background:linear-gradient(135deg,var(--lv),var(--pk)); box-shadow:0 4px 16px rgba(201,184,245,.5); display:flex; align-items:center; justify-content:center; font-size:22px; }
+
+/* ── Shared ── */
+.tag  { font-size:11px; font-weight:700; padding:2px 9px; border-radius:10px; color:var(--tx); }
+.pill { padding:6px 16px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid var(--lv-l); background:#fff; color:var(--sub); }
+.pill.on { background:var(--lv); color:var(--tx); border-color:var(--lv); box-shadow:0 2px 10px rgba(180,160,230,.35); }
+.pill2 { padding:5px 12px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; border:1.5px solid var(--lv-l); background:#fff; color:var(--sub); }
+.pill2.on { background:var(--lv); color:var(--tx); border-color:var(--lv); }
+.section-title { font-size:18px; font-weight:900; color:var(--tx); }
+
+/* ── Home ── */
+.hdr { display:flex; align-items:center; justify-content:space-between; padding:24px 20px 10px; }
+.logo { display:flex; align-items:center; gap:8px; }
+.logo-icon { font-size:22px; animation:float 3s ease-in-out infinite; display:inline-block; }
+.logo-txt { font-size:17px; font-weight:900; color:var(--tx); }
+.bell { width:36px; height:36px; border-radius:50%; background:var(--lv-l); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; font-size:16px; }
+.bell-dot { position:absolute; top:6px; right:6px; width:8px; height:8px; border-radius:50%; background:var(--pk); }
+.tabs-row { display:flex; gap:8px; padding:6px 20px 12px; overflow-x:auto; }
+.tabs-row::-webkit-scrollbar { display:none; }
+
+.ucard { margin:0 16px 18px; border-radius:24px; padding:18px; box-shadow:0 8px 32px rgba(201,184,245,.4); background:linear-gradient(135deg,#C9B8F5 0%,#F7C5D5 55%,#FFD9C0 100%); }
+.urow { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.uavt { width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+.uname { font-size:14px; font-weight:900; color:var(--tx); }
+.ulvl { display:inline-block; margin-left:6px; font-size:11px; font-weight:600; padding:1px 8px; border-radius:10px; background:rgba(255,255,255,.5); color:var(--tx); }
+.xprow { display:flex; align-items:center; gap:8px; margin-top:6px; }
+.xpbar { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.35); }
+.xpfill { height:100%; border-radius:4px; background:rgba(255,255,255,.9); }
+.xptxt { font-size:11px; font-weight:600; color:var(--tx); white-space:nowrap; }
+.streak { display:flex; flex-direction:column; align-items:center; }
+.streak-i { font-size:18px; animation:sparkle 2s ease-in-out infinite; display:inline-block; }
+.streak-n { font-size:11px; font-weight:900; color:var(--tx); }
+.up-btn { width:100%; padding:10px; border-radius:16px; border:none; cursor:pointer; background:rgba(255,255,255,.5); font-size:13px; font-weight:700; color:var(--tx); }
+.up-btn b { color:#7C4DFF; }
+
+.vcard { margin:0 16px 14px; background:#fff; border-radius:24px; box-shadow:0 4px 24px rgba(180,160,230,.13); overflow:hidden; }
+.vhdr { display:flex; align-items:center; gap:10px; padding:14px 16px 8px; }
+.cavt { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.cname { font-size:13px; font-weight:700; color:var(--tx); }
+.cmeta { display:flex; align-items:center; gap:6px; margin-top:2px; }
+.ctime { font-size:11px; color:var(--sub); }
+.cthumb { margin:0 12px; border-radius:16px; overflow:hidden; position:relative; }
+.cimg { width:100%; height:160px; display:flex; align-items:center; justify-content:center; font-size:60px; }
+.coverlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(61,45,107,.45),transparent 55%); border-radius:16px; }
+.cplay { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; }
+.ctitle { position:absolute; bottom:10px; left:12px; color:#fff; font-size:11px; font-weight:600; padding:3px 10px; border-radius:12px; background:rgba(255,255,255,.2); }
+.cbody { padding:10px 14px 14px; }
+.aibox { border-radius:16px; padding:10px 12px; margin-bottom:10px; background:var(--lv-l); }
+.airow { display:flex; align-items:center; gap:6px; margin-bottom:5px; }
+.aiscore { font-size:16px; font-weight:900; }
+.aibadge { margin-left:auto; font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px; background:var(--yw); color:#92670A; }
+.aicmt { font-size:12px; color:var(--sub); line-height:1.6; }
+.cacts { display:flex; align-items:center; gap:14px; }
+.abtn { display:flex; align-items:center; gap:5px; font-size:13px; color:var(--sub); background:none; border:none; cursor:pointer; }
+.xpbadge { margin-left:auto; font-size:11px; font-weight:700; padding:4px 10px; border-radius:12px; background:var(--mt); color:#1A6B45; }
+
+/* ── Ranking ── */
+.rank-row { display:flex; align-items:center; gap:12px; background:#fff; border-radius:20px; padding:12px 14px; box-shadow:0 4px 16px rgba(180,160,230,.1); margin-bottom:10px; }
+.rank-row.gold { border:1.5px solid #FDE68A; }
+.rank-avt { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.rank-name { font-size:14px; font-weight:700; color:var(--tx); }
+.rank-sub { font-size:11px; color:var(--sub); margin-top:2px; }
+.rank-score { font-size:16px; font-weight:900; color:var(--lv); margin-left:auto; }
+
+/* ── Upload ── */
+.upload-zone { border:2px dashed var(--lv); border-radius:20px; height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; background:var(--lv-l); }
+.upload-zone.has-file { border-style:solid; background:#F3F0FF; }
+.field-label { font-size:13px; font-weight:600; color:var(--tx); margin-bottom:6px; display:block; }
+.field-input { width:100%; border:1.5px solid var(--lv-l); border-radius:14px; padding:10px 14px; font-size:13px; outline:none; color:var(--tx); }
+.field-input:focus { border-color:var(--lv); }
+.submit-btn { width:100%; padding:14px; border-radius:18px; border:none; font-size:14px; font-weight:700; cursor:pointer; }
+.submit-btn.ready,.submit-btn.scoring { background:linear-gradient(135deg,var(--lv),var(--pk)); color:var(--tx); box-shadow:0 4px 16px rgba(201,184,245,.4); }
+.submit-btn.disabled { background:#E5E7EB; color:#9CA3AF; cursor:not-allowed; }
+.score-result { border-radius:20px; padding:20px; text-align:center; background:linear-gradient(135deg,#DCFCE7,#D1FAE5); border:1.5px solid #A7F3D0; }
+
+/* ── Class ── */
+.class-card { background:#fff; border-radius:20px; padding:16px; box-shadow:0 4px 16px rgba(180,160,230,.1); margin-bottom:12px; }
+.class-btn { width:100%; margin-top:10px; padding:9px; border-radius:14px; border:none; cursor:pointer; background:var(--lv-l); color:var(--tx); font-size:13px; font-weight:600; }
+.join-box { border:2px dashed var(--lv-l); border-radius:20px; padding:18px; text-align:center; margin-top:4px; }
+.join-input { width:100%; border:1.5px solid var(--lv-l); border-radius:14px; padding:10px; font-size:16px; text-align:center; letter-spacing:6px; outline:none; margin-bottom:10px; color:var(--tx); }
+.join-btn { width:100%; padding:10px; border-radius:14px; border:none; cursor:pointer; background:linear-gradient(135deg,var(--lv),var(--pk)); color:var(--tx); font-size:13px; font-weight:700; }
+
+/* ── Profile ── */
+.prof-hdr { background:linear-gradient(160deg,#C9B8F5 0%,#F7C5D5 60%,#FFD9C0 100%); padding:32px 20px 24px; text-align:center; }
+.prof-avt { width:72px; height:72px; border-radius:50%; background:rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; font-size:36px; margin:0 auto 10px; }
+.prof-stats { display:flex; justify-content:center; gap:28px; margin-top:14px; }
+.prof-xpbar { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.35); }
+.prof-xpfill { height:100%; border-radius:4px; background:rgba(255,255,255,.9); }
+.badge-grid { display:flex; flex-wrap:wrap; gap:10px; }
+.badge-item { display:flex; flex-direction:column; align-items:center; background:#fff; border-radius:16px; padding:12px 10px; box-shadow:0 2px 12px rgba(180,160,230,.1); width:80px; }
+.history-item { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--lv-l); }
+
+@keyframes float   { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-5px)} }
+@keyframes sparkle { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+@keyframes spin    { to{transform:rotate(360deg)} }
+.spinning { animation:spin 1s linear infinite; display:inline-block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="content">
+
+    <!-- HOME -->
+    <div class="page active" id="p-home">
+      <div class="hdr">
+        <div class="logo"><span class="logo-icon">🎵</span><span class="logo-txt">艺中琴童星球</span></div>
+        <button class="bell" onclick="alert('暂无新通知')">🔔<span class="bell-dot"></span></button>
+      </div>
+      <div class="tabs-row" id="ins-tabs">
+        <button class="pill on" onclick="filterFeed(this,'全部')">全部</button>
+        <button class="pill" onclick="filterFeed(this,'钢琴')">钢琴</button>
+        <button class="pill" onclick="filterFeed(this,'小提琴')">小提琴</button>
+        <button class="pill" onclick="filterFeed(this,'吉他')">吉他</button>
+      </div>
+      <div class="ucard">
+        <div class="urow">
+          <div class="uavt">🎹</div>
+          <div style="flex:1">
+            <div><span class="uname">小明</span><span class="ulvl">🏆 进阶演奏家</span></div>
+            <div class="xprow"><div class="xpbar"><div class="xpfill" style="width:78%"></div></div><span class="xptxt">780/1000 XP</span></div>
+          </div>
+          <div class="streak"><span class="streak-i">🔥</span><span class="streak-n">12天</span></div>
+        </div>
+        <button class="up-btn" onclick="goPage('upload')">📹 上传今日练琴 · 完成任务 <b>+50 XP</b></button>
+      </div>
+      <div id="feed">
+        <div class="vcard" data-ins="钢琴">
+          <div class="vhdr"><div class="cavt" style="background:linear-gradient(135deg,#C9B8F5,#F7C5D5)">🧒</div><div><div class="cname">小雨</div><div class="cmeta"><span class="tag" style="background:#C9B8F5">钢琴</span><span class="ctime">3分钟前</span></div></div></div>
+          <div class="cthumb"><div class="cimg" style="background:linear-gradient(135deg,#C9B8F5,#F7C5D5)">🎹</div><div class="coverlay"></div><div class="cplay" onclick="playVideo(this)">▶️</div><div class="ctitle">♪ 肖邦·夜曲</div></div>
+          <div class="cbody"><div class="aibox"><div class="airow"><span class="tag" style="background:var(--lv)">🤖 AI点评</span><span class="aiscore" style="color:#FBBF24">88分</span><span class="aibadge">🏅 情感演绎家</span></div><div class="aicmt">"情感表达细腻，音色柔美～节奏可以再稳一点会更完美！"</div></div><div class="cacts"><button class="abtn" onclick="like(this)">❤️ <span>36</span></button><button class="abtn">💬 <span>8</span></button><span class="xpbadge">+70 XP ✨</span></div></div>
+        </div>
+        <div class="vcard" data-ins="小提琴">
+          <div class="vhdr"><div class="cavt" style="background:linear-gradient(135deg,#F7C5D5,#FFD9C0)">👦</div><div><div class="cname">小强</div><div class="cmeta"><span class="tag" style="background:#F7C5D5">小提琴</span><span class="ctime">1小时前</span></div></div></div>
+          <div class="cthumb"><div class="cimg" style="background:linear-gradient(135deg,#F7C5D5,#FFD9C0)">🎻</div><div class="coverlay"></div><div class="cplay" onclick="playVideo(this)">▶️</div><div class="ctitle">♪ 梁祝</div></div>
+          <div class="cbody"><div class="aibox"><div class="airow"><span class="tag" style="background:var(--lv)">🤖 AI点评</span><span class="aiscore" style="color:#4ADE80">92分</span><span class="aibadge">🏅 满分勋章</span></div><div class="aicmt">"演奏流畅，情感充沛！音准非常稳定，继续保持！"</div></div><div class="cacts"><button class="abtn" onclick="like(this)">❤️ <span>24</span></button><button class="abtn">💬 <span>5</span></button><span class="xpbadge">+80 XP ✨</span></div></div>
+        </div>
+        <div class="vcard" data-ins="吉他">
+          <div class="vhdr"><div class="cavt" style="background:linear-gradient(135deg,#B8EFD8,#B8E0F7)">👧</div><div><div class="cname">小美</div><div class="cmeta"><span class="tag" style="background:#B8EFD8">吉他</span><span class="ctime">3小时前</span></div></div></div>
+          <div class="cthumb"><div class="cimg" style="background:linear-gradient(135deg,#B8EFD8,#B8E0F7)">🎸</div><div class="coverlay"></div><div class="cplay" onclick="playVideo(this)">▶️</div><div class="ctitle">♪ 卡农</div></div>
+          <div class="cbody"><div class="aibox"><div class="airow"><span class="tag" style="background:var(--lv)">🤖 AI点评</span><span class="aiscore" style="color:#FB923C">75分</span></div><div class="aicmt">"节奏感很棒！手指转换时稍微停顿了一下，多练练会更顺畅！"</div></div><div class="cacts"><button class="abtn" onclick="like(this)">❤️ <span>18</span></button><button class="abtn">💬 <span>3</span></button><span class="xpbadge">+55 XP ✨</span></div></div>
+        </div>
+        <div class="vcard" data-ins="钢琴">
+          <div class="vhdr"><div class="cavt" style="background:linear-gradient(135deg,#C9B8F5,#B8EFD8)">👦</div><div><div class="cname">小刚</div><div class="cmeta"><span class="tag" style="background:#C9B8F5">钢琴</span><span class="ctime">5小时前</span></div></div></div>
+          <div class="cthumb"><div class="cimg" style="background:linear-gradient(135deg,#C9B8F5,#B8EFD8)">🎹</div><div class="coverlay"></div><div class="cplay" onclick="playVideo(this)">▶️</div><div class="ctitle">♪ 致爱丽丝</div></div>
+          <div class="cbody"><div class="aibox"><div class="airow"><span class="tag" style="background:var(--lv)">🤖 AI点评</span><span class="aiscore" style="color:#4ADE80">95分</span><span class="aibadge">🏅 本周之星</span></div><div class="aicmt">"太棒了！演奏非常完整，情感表达到位，是本周最佳！"</div></div><div class="cacts"><button class="abtn" onclick="like(this)">❤️ <span>52</span></button><button class="abtn">💬 <span>14</span></button><span class="xpbadge">+90 XP ✨</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="page" id="p-ranking" style="padding:24px 16px 0">
+      <div class="section-title" style="margin-bottom:14px">🏆 排行榜</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px" id="rank-period">
+        <button class="pill on" onclick="rankPeriod(this)">周榜</button>
+        <button class="pill" onclick="rankPeriod(this)">月榜</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap" id="rank-ins">
+        <button class="pill2 on" onclick="rankIns(this,'全部')">全部</button>
+        <button class="pill2" onclick="rankIns(this,'钢琴')">钢琴</button>
+        <button class="pill2" onclick="rankIns(this,'小提琴')">小提琴</button>
+        <button class="pill2" onclick="rankIns(this,'吉他')">吉他</button>
+      </div>
+      <div id="rank-list"></div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="page" id="p-upload" style="padding:24px 16px;display:none">
+      <div class="section-title" style="margin-bottom:16px">📹 上传练琴</div>
+      <label style="display:block;margin-bottom:14px">
+        <div class="upload-zone" id="upload-zone">
+          <div style="font-size:30px;margin-bottom:6px">📤</div>
+          <div style="font-size:13px;color:var(--sub)">点击选择练琴视频</div>
+          <div style="font-size:11px;color:#C0B5D4;margin-top:3px">MP4 / MOV，最大 200MB</div>
+        </div>
+        <input type="file" accept="video/*" style="display:none" onchange="handleFile(event)">
+      </label>
+      <div style="margin-bottom:12px"><label class="field-label">演奏曲目</label><input class="field-input" id="title-input" placeholder="例：肖邦夜曲 Op.9 No.2"></div>
+      <div style="margin-bottom:12px">
+        <label class="field-label">乐器类型</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="ins-sel">
+          <button class="pill2 on" onclick="selIns(this)">钢琴</button>
+          <button class="pill2" onclick="selIns(this)">小提琴</button>
+          <button class="pill2" onclick="selIns(this)">吉他</button>
+          <button class="pill2" onclick="selIns(this)">其他</button>
+        </div>
+      </div>
+      <div style="margin-bottom:20px">
+        <label class="field-label">可见范围</label>
+        <div style="display:flex;gap:8px" id="vis-sel">
+          <button class="pill2 on" onclick="selVis(this)">🌐 公开</button>
+          <button class="pill2" onclick="selVis(this)">👥 班级</button>
+          <button class="pill2" onclick="selVis(this)">🔒 仅老师</button>
+        </div>
+      </div>
+      <div id="upload-action"><button class="submit-btn disabled" id="submit-btn" onclick="doUpload()">上传并获得AI评分</button></div>
+    </div>
+
+    <!-- CLASS -->
+    <div class="page" id="p-class" style="padding:24px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title">👥 我的班级</div>
+        <button style="font-size:13px;color:var(--lv);font-weight:700;background:none;border:none;cursor:pointer" onclick="showJoin()">＋ 加入班级</button>
+      </div>
+      <div class="class-card">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div><div style="font-size:15px;font-weight:700;color:var(--tx)">钢琴基础班</div><div style="font-size:12px;color:var(--sub);margin-top:2px">王老师 · 钢琴</div></div>
+          <span class="tag" style="background:var(--lv-l)">👥 12人</span>
+        </div>
+        <button class="class-btn" onclick="goPage('ranking')">查看班级排行</button>
+      </div>
+      <div class="class-card">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div><div style="font-size:15px;font-weight:700;color:var(--tx)">小提琴进阶班</div><div style="font-size:12px;color:var(--sub);margin-top:2px">李老师 · 小提琴</div></div>
+          <span class="tag" style="background:var(--lv-l)">👥 8人</span>
+        </div>
+        <button class="class-btn" onclick="goPage('ranking')">查看班级排行</button>
+      </div>
+      <div class="join-box" id="join-box" style="display:none">
+        <div style="font-size:13px;color:var(--sub);margin-bottom:10px">输入老师提供的邀请码</div>
+        <input class="join-input" id="invite-code" maxlength="6" placeholder="XXXXXX">
+        <button class="join-btn" onclick="joinClass()">加入班级</button>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="p-profile">
+      <div class="prof-hdr">
+        <div class="prof-avt">🎹</div>
+        <div style="font-size:20px;font-weight:900;color:var(--tx)">小明</div>
+        <div style="font-size:12px;color:rgba(61,45,107,.7);margin-top:2px">🏆 进阶演奏家 · Lv.3</div>
+        <div class="prof-stats">
+          <div><div style="font-size:20px;font-weight:900;color:var(--tx)">2340</div><div style="font-size:11px;color:rgba(61,45,107,.6)">积分</div></div>
+          <div><div style="font-size:20px;font-weight:900;color:var(--tx)">12</div><div style="font-size:11px;color:rgba(61,45,107,.6)">连续天</div></div>
+          <div><div style="font-size:20px;font-weight:900;color:var(--tx)">3</div><div style="font-size:11px;color:rgba(61,45,107,.6)">勋章</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;max-width:260px;margin:12px auto 0">
+          <div class="prof-xpbar"><div class="prof-xpfill" style="width:78%"></div></div>
+          <span style="font-size:11px;font-weight:600;color:var(--tx);white-space:nowrap">780/1000 XP</span>
+        </div>
+      </div>
+      <div style="padding:18px 16px 10px">
+        <div class="section-title" style="font-size:15px;margin-bottom:12px">我的勋章</div>
+        <div class="badge-grid">
+          <div class="badge-item"><span style="font-size:28px">🎵</span><span style="font-size:10px;color:var(--sub);margin-top:5px;text-align:center">首次上传</span></div>
+          <div class="badge-item"><span style="font-size:28px">🔥</span><span style="font-size:10px;color:var(--sub);margin-top:5px;text-align:center">连续7天</span></div>
+          <div class="badge-item"><span style="font-size:28px">⭐</span><span style="font-size:10px;color:var(--sub);margin-top:5px;text-align:center">满分勋章</span></div>
+          <div class="badge-item" style="border:2px dashed var(--lv-l);box-shadow:none"><span style="font-size:28px;opacity:.3">🔒</span><span style="font-size:10px;color:#C0B5D4;margin-top:5px;text-align:center">继续解锁</span></div>
+        </div>
+      </div>
+      <div style="padding:4px 16px 8px"><div class="section-title" style="font-size:15px">积分记录</div></div>
+      <div style="background:#fff;margin:8px 16px 16px;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(180,160,230,.1)">
+        <div class="history-item"><div><div style="font-size:13px;color:var(--tx)">上传视频《肖邦夜曲》</div><div style="font-size:11px;color:var(--sub)">今天</div></div><span style="font-size:14px;font-weight:700;color:#16A34A">+50</span></div>
+        <div class="history-item"><div><div style="font-size:13px;color:var(--tx)">连续打卡7天奖励</div><div style="font-size:11px;color:var(--sub)">昨天</div></div><span style="font-size:14px;font-weight:700;color:#16A34A">+100</span></div>
+        <div class="history-item"><div><div style="font-size:13px;color:var(--tx)">获得10个点赞</div><div style="font-size:11px;color:var(--sub)">6/5</div></div><span style="font-size:14px;font-weight:700;color:#16A34A">+20</span></div>
+        <div class="history-item" style="border:none"><div><div style="font-size:13px;color:var(--tx)">AI评分 92分</div><div style="font-size:11px;color:var(--sub)">6/4</div></div><span style="font-size:14px;font-weight:700;color:#16A34A">+80</span></div>
+      </div>
+    </div>
+
+  </div><!-- end .content -->
+
+  <!-- Bottom Nav -->
+  <nav class="bnav">
+    <button class="ni active" id="ni-home"    onclick="goPage('home')">   <span>🏠</span>首页</button>
+    <button class="ni"        id="ni-ranking" onclick="goPage('ranking')"><span>🏆</span>排行</button>
+    <button class="ni"        id="ni-upload"  onclick="goPage('upload')"> <div class="ni-up">📹</div></button>
+    <button class="ni"        id="ni-class"   onclick="goPage('class')">  <span>👥</span>班级</button>
+    <button class="ni"        id="ni-profile" onclick="goPage('profile')"><span>👤</span>我的</button>
+  </nav>
+</div>
+
+<script>
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display='none'; });
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('p-' + name);
+  pg.classList.add('active');
+  pg.style.display = 'block';
+  const ni = document.getElementById('ni-' + name);
+  if (ni) ni.classList.add('active');
+  document.querySelector('.content').scrollTop = 0;
+  if (name === 'ranking') renderRanking();
+}
+
+function filterFeed(btn, ins) {
+  document.querySelectorAll('#ins-tabs .pill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#feed .vcard').forEach(c => {
+    c.style.display = (ins === '全部' || c.dataset.ins === ins) ? '' : 'none';
+  });
+}
+
+function like(btn) {
+  const span = btn.querySelector('span');
+  span.textContent = parseInt(span.textContent) + 1;
+  btn.style.color = '#E11D48';
+  btn.onclick = null;
+}
+
+function playVideo(btn) { btn.textContent = '⏸️'; setTimeout(() => btn.textContent = '▶️', 2000); }
+
+const rankData = [
+  {rank:1,name:'小刚',ins:'钢琴',score:3200,streak:28,emoji:'👦'},
+  {rank:2,name:'小雨',ins:'钢琴',score:2980,streak:21,emoji:'🧒'},
+  {rank:3,name:'小明',ins:'钢琴',score:2340,streak:12,emoji:'🎹'},
+  {rank:4,name:'小美',ins:'吉他',score:1870,streak:9, emoji:'👧'},
+  {rank:5,name:'小强',ins:'小提琴',score:1650,streak:7,emoji:'👦'},
+];
+const medals = ['🥇','🥈','🥉'];
+let rankFilter = '全部';
+
+function rankPeriod(btn) {
+  document.querySelectorAll('#rank-period .pill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on'); renderRanking();
+}
+function rankIns(btn, ins) {
+  document.querySelectorAll('#rank-ins .pill2').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on'); rankFilter = ins; renderRanking();
+}
+function renderRanking() {
+  const insC = {钢琴:'#C9B8F5',小提琴:'#F7C5D5',吉他:'#B8EFD8'};
+  const data = rankFilter === '全部' ? rankData : rankData.filter(r => r.ins === rankFilter);
+  document.getElementById('rank-list').innerHTML = data.map((r,i) => `
+    <div class="rank-row ${i===0?'gold':''}">
+      <span style="font-size:22px;width:32px;text-align:center">${medals[i]??r.rank}</span>
+      <div class="rank-avt" style="background:linear-gradient(135deg,${insC[r.ins]||'#EDE8FD'},#fff)">${r.emoji}</div>
+      <div><div class="rank-name">${r.name}</div><div class="rank-sub">${r.ins} · 🔥${r.streak}天</div></div>
+      <span class="rank-score">${r.score.toLocaleString()}</span>
+    </div>`).join('');
+}
+
+let hasFile = false;
+function handleFile(e) {
+  const f = e.target.files[0]; if (!f) return;
+  hasFile = true;
+  const z = document.getElementById('upload-zone');
+  z.classList.add('has-file');
+  z.innerHTML = `<div style="font-size:28px;margin-bottom:6px">🎬</div><div style="font-size:13px;color:var(--tx);font-weight:600">${f.name}</div><div style="font-size:11px;color:var(--sub);margin-top:2px">${(f.size/1024/1024).toFixed(1)} MB</div>`;
+  document.getElementById('submit-btn').className = 'submit-btn ready';
+}
+function selIns(btn) { document.querySelectorAll('#ins-sel .pill2').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+function selVis(btn) { document.querySelectorAll('#vis-sel .pill2').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+function doUpload() {
+  if (!hasFile) return;
+  const btn = document.getElementById('submit-btn');
+  if (btn.classList.contains('scoring')) return;
+  btn.className = 'submit-btn scoring';
+  btn.innerHTML = '<span class="spinning">⚙️</span> AI 评分中...';
+  setTimeout(() => {
+    const s = Math.floor(Math.random()*20)+78, xp = Math.floor(s*.8);
+    const cmts = ['演奏非常棒，继续保持！','音准很稳，情感自然流畅！','节奏感出色，很好的练习！'];
+    document.getElementById('upload-action').innerHTML = `
+      <div class="score-result">
+        <div style="font-size:52px;font-weight:900;color:#16A34A">${s}分</div>
+        <div style="font-size:13px;color:#374151;margin-top:6px">🤖 ${cmts[Math.floor(Math.random()*3)]}</div>
+        <div style="font-size:12px;font-weight:700;color:#7C3AED;margin-top:8px">+${xp} XP 已获得 🎉</div>
+        <button onclick="resetUpload()" style="margin-top:12px;padding:8px 20px;border-radius:12px;border:none;background:var(--lv-l);color:var(--tx);font-weight:600;cursor:pointer">再次上传</button>
+      </div>`;
+  }, 2500);
+}
+function resetUpload() {
+  hasFile = false;
+  document.getElementById('upload-zone').classList.remove('has-file');
+  document.getElementById('upload-zone').innerHTML = `<div style="font-size:30px;margin-bottom:6px">📤</div><div style="font-size:13px;color:var(--sub)">点击选择练琴视频</div><div style="font-size:11px;color:#C0B5D4;margin-top:3px">MP4 / MOV，最大 200MB</div>`;
+  document.getElementById('upload-action').innerHTML = `<button class="submit-btn disabled" id="submit-btn" onclick="doUpload()">上传并获得AI评分</button>`;
+  document.getElementById('title-input').value = '';
+}
+
+function showJoin() {
+  const b = document.getElementById('join-box');
+  b.style.display = b.style.display==='none' ? 'block' : 'none';
+}
+function joinClass() {
+  const c = document.getElementById('invite-code').value.trim();
+  if (c.length < 4) { alert('请输入正确的邀请码'); return; }
+  alert('成功加入班级！');
+  document.getElementById('join-box').style.display = 'none';
+  document.getElementById('invite-code').value = '';
+}
+</script>
+</body>
+</html>
